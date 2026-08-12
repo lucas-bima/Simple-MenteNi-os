@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple-Mente Niños | Juego de Memoria Infantil</title>
+    <meta name="description" content="Juego de memoria visual para emparejar fotos de personas cuando eran niños con sus nombres. Conectado a Firebase Firestore.">
+    <meta name="theme-color" content="#FBF9F5">
+    
+    <!-- Favicon del Navegador (SVG) -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="favicon.svg">
+    
+    <!-- Open Graph Metadatos -->
+    <meta property="og:title" content="Simple-Mente Niños - Juego de Memoria">
+    <meta property="og:description" content="¿Podrás recordar cómo se veían de niños? Une las fotos con sus nombres.">
+    <meta property="og:type" content="website">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+
+        <!-- HEADER PRINCIPAL -->
+        <header class="main-header">
+            <h1 class="game-title" id="title-btn" role="button" tabindex="0">
+                Simple-Mente Niños
+            </h1>
+            <div class="header-controls">
+                <button id="btn-sound-toggle" class="btn-icon" aria-label="Alternar Sonido" title="Activar/Desactivar Sonido">
+                    <svg id="icon-sound-on" class="svg-icon" viewBox="0 0 24 24">
+                        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                    </svg>
+                    <svg id="icon-sound-off" class="svg-icon hidden" viewBox="0 0 24 24">
+                        <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73 4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <main class="content-area">
+
+            <!-- VISTA 1: INICIO -->
+            <section id="view-home" class="view view-active">
+                <div class="hero-card">
+                    <!-- MOSAICO FLOTANTE CON TODAS LAS FOTOS DISPERSAS Y VIBRANTES -->
+                    <div id="hero-photos-container" class="hero-objects-mosaic">
+                        <!-- Injected via JS with all photos -->
+                    </div>
+
+                    <h2 class="welcome-heading">¡Descubre quién es quién!</h2>
+                    <p class="welcome-text">Une la foto de cada persona cuando era niño con su nombre correspondiente.</p>
+                    
+                    <div class="action-buttons">
+                        <button id="btn-start-game" class="btn btn-primary btn-large">
+                            ¡Jugar Ahora!
+                        </button>
+                        <button id="btn-view-leaderboard" class="btn btn-secondary btn-large">
+                            Ver Podio de Clasificación
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VISTA 2: PARTIDA -->
+            <section id="view-game" class="view">
+                <div class="game-status-bar">
+                    <button id="btn-back-home" class="btn btn-small btn-outline">
+                        Volver al Menú
+                    </button>
+
+                    <div class="status-badge timer-badge">
+                        <svg class="badge-icon" viewBox="0 0 24 24"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
+                        <span id="timer-display" class="status-value">0 s</span>
+                    </div>
+
+                    <div class="status-badge pairs-badge">
+                        <span class="badge-label">Unidos:</span>
+                        <span id="pairs-display" class="status-value">0 / 0</span>
+                    </div>
+                </div>
+
+                <!-- BANNER DE INSTRUCCIONES -->
+                <p class="game-instruction-banner">Cuando hayas unido todas las tarjetas, presiona "Comprobar Respuestas". Presiona 🔍 para ampliar cualquier foto.</p>
+
+                <div class="game-board">
+                    <div class="board-column">
+                        <div class="column-header column-images-header">
+                            <span>Fotos</span>
+                        </div>
+                        <div id="images-column" class="cards-stack">
+                            <!-- Dynamic cards via JS -->
+                        </div>
+                    </div>
+
+                    <div class="board-column">
+                        <div class="column-header column-words-header">
+                            <span>Nombres</span>
+                        </div>
+                        <div id="words-column" class="cards-stack">
+                            <!-- Dynamic cards via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="submit-bar">
+                    <button id="btn-submit-answers" class="btn btn-primary btn-large btn-block" disabled>
+                        Comprobar Respuestas
+                    </button>
+                </div>
+            </section>
+
+            <!-- VISTA 3: RESULTADOS Y VERDADERAS OPCIONES -->
+            <section id="view-victory" class="view">
+                <div class="victory-card">
+                    <div class="victory-header">
+                        <div class="trophy-container">
+                            <svg class="trophy-svg" viewBox="0 0 24 24">
+                                <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V18H8v2h8v-2h-3v-2.1c2.16-.4 3.77-2.06 4.39-4.94C19.08 10.63 21 8.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z" fill="#FFC312"/>
+                            </svg>
+                        </div>
+                        <h2 id="victory-title">Resultado de la Partida</h2>
+                        <p class="victory-subtitle">Escribe tu nombre obligatoriamente para ver el podio de clasificación.</p>
+                    </div>
+
+                    <div class="victory-stats">
+                        <div class="stat-box">
+                            <span class="stat-title">Aciertos Totales</span>
+                            <span id="final-score-display" class="stat-number score-accent">0 / 0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-title">Tiempo Empleado</span>
+                            <span id="final-time-display" class="stat-number">0s</span>
+                        </div>
+                    </div>
+
+                    <div class="solutions-section">
+                        <h3 class="solutions-heading">Verdaderas Opciones (Soluciones):</h3>
+                        <div id="solutions-container" class="solutions-grid">
+                            <!-- Dynamic solution cards injected via JS -->
+                        </div>
+                    </div>
+
+                    <form id="save-score-form" class="score-form">
+                        <label for="player-name" class="form-label">Ingresa tu nombre obligatoriamente para guardar tu puesto:</label>
+                        <input type="text" id="player-name" class="form-input" placeholder="Escribe tu nombre aquí..." maxlength="15" required autocomplete="off">
+                        <button type="submit" id="btn-save-score" class="btn btn-primary btn-block btn-large">
+                            Guardar Mi Nombre y Ver Podio
+                        </button>
+                    </form>
+
+                    <div id="victory-actions" class="victory-actions hidden">
+                        <button id="btn-play-again" class="btn btn-secondary">
+                            Jugar Otra Vez
+                        </button>
+                        <button id="btn-go-leaderboard" class="btn btn-outline">
+                            Ir a Clasificación
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VISTA 4: CLASIFICACIÓN (PODIO) -->
+            <section id="view-leaderboard" class="view">
+                <div class="leaderboard-card">
+                    <div class="leaderboard-header">
+                        <h2>Podio de Clasificación Online</h2>
+                        <p>Sincronizado en tiempo real con Firebase Firestore</p>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="leaderboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Posición</th>
+                                    <th>Nombre</th>
+                                    <th>Aciertos</th>
+                                    <th>Tiempo</th>
+                                    <th>Fecha</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboard-tbody">
+                                <!-- Dynamic leaderboard rows -->
+                            </tbody>
+                        </table>
+                        <div id="leaderboard-empty" class="empty-state hidden">
+                            <p>Cargando posiciones de Firebase...</p>
+                        </div>
+                    </div>
+
+                    <div class="leaderboard-actions">
+                        <button id="btn-leaderboard-back" class="btn btn-primary btn-block">
+                            Volver al Inicio
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- CARTEL DE AVISO PERSONALIZADO -->
+        <div id="custom-alert-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+            <div class="modal-card">
+                <div class="modal-icon">!</div>
+                <h3 id="alert-title" class="modal-title">Atención</h3>
+                <p id="alert-message" class="modal-message">Debes guardar tu nombre obligatoriamente antes de salir.</p>
+                <button id="btn-close-alert" class="btn btn-primary btn-block">
+                    Entendido
+                </button>
+            </div>
+        </div>
+
+        <!-- MODAL DE ZOOM DE FOTO ANÓNIMO -->
+        <div id="photo-zoom-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+            <div class="modal-card zoom-modal-card">
+                <button id="btn-close-zoom" class="modal-close-corner" title="Cerrar">✕</button>
+                <h3 id="zoom-photo-name" class="modal-title">Foto Ampliada</h3>
+                <div class="zoom-image-wrapper">
+                    <img id="zoom-photo-img" src="" alt="Foto ampliada">
+                </div>
+                <button id="btn-close-zoom-bottom" class="btn btn-outline btn-block" style="margin-top: 14px;">
+                    Cerrar Vista Previa
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripts de Firebase SDK Compat -->
+    <script src="https://www.gstatic.com/firebasejs/11.4.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore-compat.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
