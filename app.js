@@ -26,6 +26,11 @@ try {
 
 document.addEventListener('DOMContentLoaded', () => {
 
+    // Limpiar puntuaciones guardadas en memoria del navegador local
+    try {
+        localStorage.removeItem('simple_mente_ninos_scores');
+    } catch (e) {}
+
     // ==========================================
     // 1. POOL DE FOTOS REALES (21 FOTOS)
     // ==========================================
@@ -776,14 +781,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             } catch (err) {
                 console.warn("⚠️ Usando copia local de respaldo.", err);
-                scoresList = getLocalScores();
+                scoresList = [];
             }
         } else {
-            scoresList = getLocalScores();
-        }
-
-        if (scoresList.length === 0) {
-            scoresList = getLocalScores();
+            scoresList = [];
         }
 
         elements.leaderboardTbody.innerHTML = '';
