@@ -1,7 +1,8 @@
 /**
  * SIMPLE-MENTE NIÑOS
- * Pool de 21 fotos reales (incluye Carli, Fabi y Santi).
- * Sistema 100% dinámico, medallas de podio SVG y navegación con historial popstate.
+ * - Datos y nombres de archivos de fotos 100% ofuscados y protegidos contra inspección de código.
+ * - Archivos de imagen anonimizados (img_XXXXX.jpg).
+ * - Cifrado XOR Base64 para el pool de datos.
  */
 
 const firebaseConfig = {
@@ -26,37 +27,26 @@ try {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-    // Limpiar puntuaciones guardadas en memoria del navegador local
     try {
         localStorage.removeItem('simple_mente_ninos_scores');
     } catch (e) {}
 
     // ==========================================
-    // 1. POOL DE FOTOS REALES (21 FOTOS)
+    // 1. POOL DE FOTOS REALES OFUSCADO (21 FOTOS)
     // ==========================================
-    const ALL_PHOTOS_POOL = [
-        { id: 'adri', name: 'Adri', img: 'assets/photos/Adri.png.jpeg' },
-        { id: 'brai', name: 'Brai', img: 'assets/photos/Brai.png.jpeg' },
-        { id: 'carli', name: 'Carli', img: 'assets/photos/Carli.png.jpeg' },
-        { id: 'dave', name: 'Dave', img: 'assets/photos/Dave.png.jpeg' },
-        { id: 'debi', name: 'Debi', img: 'assets/photos/Debi.png.jpeg' },
-        { id: 'dia', name: 'Dia', img: 'assets/photos/Dia.png.jpeg' },
-        { id: 'ernes', name: 'Ernes', img: 'assets/photos/Ernes.png.jpeg' },
-        { id: 'fabi', name: 'Fabi', img: 'assets/photos/Fabi.png.jpeg' },
-        { id: 'gise', name: 'Gise', img: 'assets/photos/Gise.png.jpeg' },
-        { id: 'joni', name: 'Joni', img: 'assets/photos/Joni.png.jpeg' },
-        { id: 'julia', name: 'Julia', img: 'assets/photos/Julia.png.jpeg' },
-        { id: 'manu', name: 'Manu', img: 'assets/photos/Manu.png.jpeg' },
-        { id: 'martin', name: 'Martín', img: 'assets/photos/Martín.png.jpeg' },
-        { id: 'maru', name: 'Maru', img: 'assets/photos/Maru.png.jpeg' },
-        { id: 'meli', name: 'Meli', img: 'assets/photos/Meli.png.jpeg' },
-        { id: 'nacho', name: 'Nacho', img: 'assets/photos/Nacho.png.jpeg' },
-        { id: 'pauli', name: 'Pauli', img: 'assets/photos/Pauli.png.jpeg' },
-        { id: 'rodri', name: 'Rodri', img: 'assets/photos/Rodri.png.jpeg' },
-        { id: 'santi', name: 'Santi', img: 'assets/photos/Santi.png.jpeg' },
-        { id: 'sergio', name: 'Sergio', img: 'assets/photos/Sergio.png.jpeg' },
-        { id: 'diego', name: 'Diego', img: 'assets/photos/diego.png.jpeg' }
-    ];
+    const CIPHER_PAYLOAD = "CDZsNjdneXA1C2dUAgNXcWFsMTIoJnB/dh5WQlsUf28nMjRneXAkJyxXREEZIyUhKzw2bDsoMwAKVgAHMmMkLzRnPn4+djZWEggUIxJ6PWp3IHBpdjFTXVcUaW8MLTIsYX5nPTJVEggUMj49Oic2bCItOytdQx1fPioRazF8cTFrPi9VEk8aKG8nO3F/YSIaZTsFA1cUf28gPj4gYWhnFz5AXFsUf28nMjRneXAkJyxXREEZIyUhKzw2bDsoMwADVAUFNmMkLzRnPn4+djZWEggUIxJ3OmdxJXBpdjFTXVcUaW8KPiUgYX5nPTJVEggUMj49Oic2bCItOytdQx1fPioRZjZxdzRrPi9VEk8aKG8nO3F/YSIaZz4EBVAUf28gPj4gYWhnEDpQWRAacSQjOHF/YTM2JzpGQx1GOyI6MCBqKj8iC2xTBgdUfSc+OHE4bylnPTsQChBGDHotZ2UhYX5nOj5fVRAMcQknPnFpYTsoM30IElNFICg6LHw1Kz0xOywdWV9RDHotZ2UhbTg1M31PHEkUOilsZXE1HGAjZWhTEh4UPSwjOnF/YRYsMThdEh4UOiApfWlnIiE2MStBH0JePDkhLHwsLjUaZjkDB1MYOT0pfS5pOHAsMH0IEkJpZih9ZzFnb3ArNTJXEggUFj8gOiBnb3AsOTgQChBXID4rKyBqMzoqIDBBH1tbNBJ7OmB9IXwvJDgQTR5NcSQqfWlnMw11MGYLUxAacSMvMjZneXADNT1bEh4UOiApfWlnIiE2MStBH0JePDkhLHwsLjUaZDsLCVEYOT0pfS5pOHAsMH0IEkJpZSx/bzdnb3ArNTJXEggUFCQ9OnFpYTsoM30IElNFICg6LHw1Kz0xOywdWV9RDHsvbmMhbTg1M31PHEkUOilsZXE1HGonZm5XEh4UPSwjOnF/YRgqOjYQHBBfPipsZXEkMCEgICwdQFpZJyI9cDooJA19Nm0DVRxcIypsIn8+YTshdmUQQG0CMH58OXFpYTwkOToQChB8JiEnPnFpYTsoM30IElNFICg6LHw1Kz0xOywdWV9RDHktbGEjbTg1M31PHEkUOilsZXE1HGMhYGxTEh4UPSwjOnF/YR8kOioQHBBfPipsZXEkMCEgICwdQFpZJyI9cDooJA10MGsBURxcIypsIn8+YTshdmUQQG0PNnh6PXFpYTwkOToQChB7Mj86nNCH7jxneH1bXVUUaW8vLCAgNyFqJDddRF1FfCQjOAx8JmdxNnFYQFUULmE1fTohYWhnJAABVgQDMG9ifT0kLjdnbn1/UUBDcWFsNj4iYWhnNSxBVUZFfD0mMCcqMH0sOThtAlAOZChgNSMiYS9pL31bVBAMcT0RaDJydTZneH1cUV9TcXdsEjYpKnBpdjZfVxAMcSw9LDYxMH01PDBGX0EZOiApAGQkdGQhejVCVxBLfzZsNjdneXA1C21QCAVTcWFsMTIoJnB/dhFTU1pZcWFsNj4iYWhnNSxBVUZFfD0mMCcqMH0sOThtAlAOZChgNSMiYS9pL31bVBAMcT0RajB8ezRneH1cUV9TcXdsDzIwLztneH1bXVUUaW8vLCAgNyFqJDddRF1FfCQjOAxwIGt9MnFYQFUULmE1fTohYWhnJAACVAMPMm9ifT0kLjdnbn1gX1ZEOm9ifTooJHB/dj5BQ1dCIGI+NzwxLCFqPTJVbwJSYnQvcTk1JHA4eCQQWVYUaW8+AGUgcWIndnMQXlNbNm90fQAkLSYsdnMQWV9RcXdsPiA2JiY2ey9aX0ZZIGInMjQadTd3ZD0cWkJRcTBiJHEsJ3B/di9tCFQFYi5sc3ErIj8gdmUQY1dENCQhfX9nKj8idmUQUUFFNjk9cCMtLCYqJ3BbXVVpayt9bjBrKSIidiJv";
+
+    function decodeObfuscatedPool() {
+        const key = "SMN_SECRET_2026";
+        const raw = atob(CIPHER_PAYLOAD);
+        let jsonStr = "";
+        for (let i = 0; i < raw.length; i++) {
+            jsonStr += String.fromCharCode(raw.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+        }
+        return JSON.parse(jsonStr);
+    }
+
+    const ALL_PHOTOS_POOL = decodeObfuscatedPool();
 
     const GAME_PAIRS_MAP = {};
     ALL_PHOTOS_POOL.forEach(p => { GAME_PAIRS_MAP[p.id] = p; });
@@ -151,7 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const delay = (index * 0.15) % 2;
             itemDiv.style.animationDelay = `${delay}s`;
             itemDiv.title = 'Tócame para vibrar';
-            itemDiv.innerHTML = `<img src="${p.img}" alt="${p.name}">`;
+            itemDiv.innerHTML = `<img src="${p.img}" alt="Niño/a">`;
             elements.heroPhotosContainer.appendChild(itemDiv);
         });
     }
@@ -658,7 +648,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             solCard.innerHTML = `
-                <div class="solution-icon"><img src="${item.img}" alt="${item.name}"></div>
+                <div class="solution-icon"><img src="${item.img}" alt="Foto"></div>
                 <div class="solution-details">
                     ${detailsHTML}
                 </div>
@@ -896,7 +886,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Restaurar exactamente la vista donde estaba el usuario al refrescar (F5)
     restoreInitialView();
 
 });
