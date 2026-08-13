@@ -1,8 +1,7 @@
 /**
  * SIMPLE-MENTE NIÑOS
- * - Persistencia estricta de la pantalla exacta donde estaba el usuario al refrescar (F5 / Reload).
- * - Iconos gráficos de medallas SVG para el top 3 del podio.
- * - Integración completa con el botón Retroceder del navegador.
+ * Pool de 21 fotos reales (incluye Carli, Fabi y Santi).
+ * Sistema 100% dinámico, medallas de podio SVG y navegación con historial popstate.
  */
 
 const firebaseConfig = {
@@ -28,15 +27,17 @@ try {
 document.addEventListener('DOMContentLoaded', () => {
 
     // ==========================================
-    // 1. POOL DE FOTOS REALES (INCLUYE ADRI)
+    // 1. POOL DE FOTOS REALES (21 FOTOS)
     // ==========================================
     const ALL_PHOTOS_POOL = [
         { id: 'adri', name: 'Adri', img: 'assets/photos/Adri.png.jpeg' },
         { id: 'brai', name: 'Brai', img: 'assets/photos/Brai.png.jpeg' },
+        { id: 'carli', name: 'Carli', img: 'assets/photos/Carli.png.jpeg' },
         { id: 'dave', name: 'Dave', img: 'assets/photos/Dave.png.jpeg' },
         { id: 'debi', name: 'Debi', img: 'assets/photos/Debi.png.jpeg' },
         { id: 'dia', name: 'Dia', img: 'assets/photos/Dia.png.jpeg' },
         { id: 'ernes', name: 'Ernes', img: 'assets/photos/Ernes.png.jpeg' },
+        { id: 'fabi', name: 'Fabi', img: 'assets/photos/Fabi.png.jpeg' },
         { id: 'gise', name: 'Gise', img: 'assets/photos/Gise.png.jpeg' },
         { id: 'joni', name: 'Joni', img: 'assets/photos/Joni.png.jpeg' },
         { id: 'julia', name: 'Julia', img: 'assets/photos/Julia.png.jpeg' },
@@ -47,6 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
         { id: 'nacho', name: 'Nacho', img: 'assets/photos/Nacho.png.jpeg' },
         { id: 'pauli', name: 'Pauli', img: 'assets/photos/Pauli.png.jpeg' },
         { id: 'rodri', name: 'Rodri', img: 'assets/photos/Rodri.png.jpeg' },
+        { id: 'santi', name: 'Santi', img: 'assets/photos/Santi.png.jpeg' },
         { id: 'sergio', name: 'Sergio', img: 'assets/photos/Sergio.png.jpeg' },
         { id: 'diego', name: 'Diego', img: 'assets/photos/diego.png.jpeg' }
     ];
@@ -396,7 +398,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function restoreInitialView() {
-        // 1. Obtener la última vista guardada o el hash de la URL
         const hash = window.location.hash.replace('#', '');
         let savedView = 'home';
         try {
@@ -405,7 +406,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const targetView = views[hash] ? hash : (views[savedView] ? savedView : 'home');
 
-        // 2. Si la vista objetivo es Inicio o Clasificación, NO forzar partida
         if (targetView === 'home') {
             switchView('home', false, false);
             return;
@@ -417,14 +417,12 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // 3. Si la vista objetivo era Partida o Resultados, restaurar la sesión guardada
         if (targetView === 'game' || targetView === 'victory') {
             if (restoreSessionIfAvailable()) {
                 return;
             }
         }
 
-        // Si no hay datos de sesión, volver a Inicio por defecto
         switchView('home', false, false);
     }
 
